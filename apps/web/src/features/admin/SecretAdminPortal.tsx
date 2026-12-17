@@ -1163,6 +1163,9 @@ export const SecretAdminPortal: React.FC<SecretAdminPortalProps> = ({
                           key={resolveMediaUrl(drillForm.videoUrl)}
                           src={resolveMediaUrl(drillForm.videoUrl)}
                           controls
+                          controlsList="nodownload noplaybackrate"
+                          disablePictureInPicture
+                          onContextMenu={(e) => e.preventDefault()}
                           playsInline
                           preload="metadata"
                           className="w-full h-full object-contain"
@@ -1176,8 +1179,8 @@ export const SecretAdminPortal: React.FC<SecretAdminPortalProps> = ({
                           <CheckCircle2 className="w-4 h-4 shrink-0" />
                           <span>ویدیو آماده نمایش و تست است</span>
                         </div>
-                        <p className="text-[11px] text-slate-400 truncate max-w-sm font-mono dir-ltr">
-                          {drillForm.videoUrl}
+                        <p className="text-xs text-white font-bold truncate max-w-sm">
+                          {drillForm.title || 'ویدیوی تمرین'}
                         </p>
                         <div className="flex items-center gap-2 pt-1">
                           <button

@@ -13,12 +13,32 @@ async function bootstrap() {
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create(AppModule);
 
-  // 1. Static Uploads Folder Serving
+  // 1. Static Uploads Folder Serving (with 403 protection against IDM / direct video downloads)
   const uploadsPath = path.resolve(process.cwd(), 'uploads');
   if (!fs.existsSync(uploadsPath)) {
     fs.mkdirSync(uploadsPath, { recursive: true });
   }
-  app.use('/uploads', express.static(uploadsPath));
+  app.use('/uploads', (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const isVideo = /\.(mp4|mov|webm|mkv|avi)$/i.test(req.path);
+    if (isVideo) {
+      const referer = (req.headers.referer || req.headers.origin || '').toLowerCase();
+      const secFetchDest = (req.headers['sec-fetch-dest'] || '').toLowerCase();
+      const hasValidReferer =
+        referer.includes('firsttouchapp.ir') ||
+        referer.includes('localhost') ||
+        referer.includes('127.0.0.1') ||
+        referer.includes('87.107.164.61');
+      const isDirectDocument = secFetchDest === 'document';
+
+      if (!hasValidReferer || isDirectDocument) {
+        return res.status(403).json({
+          statusCode: 403,
+          message: 'دسترسی غیرمجاز (403): دانلود مستقیم ویدیو مسدود است.',
+        });
+      }
+    }
+    next();
+  }, express.static(uploadsPath));
 
   // 2. Body Parser Size Limits (100MB for video/media transfers)
   app.use(express.json({ limit: '100mb' }));
